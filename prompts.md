@@ -189,7 +189,7 @@ Responde con una tabla Markdown para el diccionario y una lista corta para el pu
 No inventes columnas.
 ```
 
-**Verificación y ajustes:** PENDIENTE: completar después de ejecutar el código de comprobación en el notebook (paso 3).
+**Verificación y ajustes:** comparé el diccionario con la salida de `df.info()` en el notebook: los tipos en Pandas coinciden en las 12 columnas. Revisé la clasificación estadística contra la Tabla 1 de mi EV08. Ejecuté el código de comprobación y confirmé lo que dijo la IA: los 561 nulos de `gears` son todos de transmisión CVT (no aplica), así que los conservé sin imputar. Los 465 duplicados se reparten en 309 de Canadá y 156 de EE. UU.; al quitarlos, el CO₂ medio pasa de 253,0 a 252,9 g/km. Decidí conservarlos, porque son configuraciones reales que se diferenciaban en columnas eliminadas al armonizar los datasets, y no cambian los resultados.
 
 **Prompt 2:**
 
@@ -231,16 +231,43 @@ No inventes columnas.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Opus 5.5) |
+| Técnica(s) de prompting | Rol o persona, Contexto estructurado, Delimitadores, Restricciones, Formato de salida |
+| Objetivo del prompt | Generar el código que carga el dataset procesado con una ruta relativa y valida filas, columnas, tipos, nulos y duplicados |
+| Evidencia del resultado | Sección «Momento 3. Carga y validación de los datos» de `notebooks/analytical_report.ipynb` |
 
 ```text
+Actúa como analista de datos senior que enseña Pandas a estudiantes de tecnología.
 
+<contexto>
+Estoy creando el notebook notebooks/analytical_report.ipynb para el análisis final de mi proyecto
+de emisiones de CO₂ de vehículos. El notebook está dentro de la carpeta notebooks/ y el dataset
+está en data/processed/vehicles_consolidated.csv. Uso pandas 3, matplotlib y seaborn.
+Columnas esperadas (12): source, year, make, model, vehicle_group, engine_size_l, cylinders,
+transmission_type, gears, fuel_type, fuel_comb_l100km, co2_g_km.
+Filas esperadas: 14 624.
+</contexto>
+
+<instruccion>
+Escribe el código de la sección de carga y validación del notebook:
+1. Importar las librerías.
+2. Cargar el dataset con una ruta relativa correcta desde la carpeta notebooks/.
+3. Validar la carga con shape, dtypes e info().
+4. Comprobar con assert que el número de filas y la lista de columnas coinciden con lo esperado.
+5. Comprobar los nulos de gears por transmission_type y los duplicados exactos por source.
+</instruccion>
+
+<restricciones>
+Usa solo pandas, matplotlib y seaborn. No uses bucles for. No inventes columnas.
+</restricciones>
+
+<formato>
+Un bloque de código por cada punto, con comentarios en español, y debajo de cada bloque
+una línea que explique qué debo revisar en la salida.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** ejecuté todas las celdas en VS Code con el kernel `.venv` y no hubo errores. La ruta relativa `Path('..') / 'data' / 'processed'` funciona porque el notebook está en `notebooks/`. Los `assert` confirmaron 14 624 filas y las 12 columnas en el orden del diccionario. `df.info()` mostró 6 columnas `str`, 5 `float64` y 1 `int64`, y los nulos esperados en `year` (5 988) y `gears` (561). Antes de ejecutar tuve que instalar matplotlib y seaborn dentro del `.venv` (la primera vez quedaron en el Python global) y agregarlos a `requirements.txt`.
 
 **Prompt 2:**
 
@@ -692,7 +719,7 @@ Marca con una X las técnicas que aplicaste en cada apartado.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1. Planteamiento | | | X | X | X | | X | | | | | |
 | 2. Diccionario de datos | | X | X | X | X | | X | | X | | | |
-| 3. Carga y validación | | | | | | | | | | | | |
+| 3. Carga y validación | | | X | X | X | X | X | | | | | |
 | 4. Análisis univariado | | | | | | | | | | | | |
 | 5. Análisis bivariado | | | | | | | | | | | | |
 | 6. Visualización | | | | | | | | | | | | |
