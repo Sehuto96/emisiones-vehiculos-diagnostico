@@ -92,42 +92,30 @@ Pega aquí el prompt completo, tal como lo escribiste.
 
 *Usa la IA para revisar la pregunta analítica de la EV02 y dividirla en 3 a 5 subpreguntas que se puedan responder con tu dataset.*
 
-> **Ejemplo de registro (bórralo y reemplázalo por el tuyo)**
->
-> | Campo | Registro |
-> |---|---|
-> | Herramienta y versión | Claude (Sonnet) |
-> | Técnica(s) de prompting | Rol, contexto estructurado, formato de salida, restricciones |
-> | Objetivo del prompt | Dividir la pregunta analítica en subpreguntas medibles con mis columnas |
-> | Evidencia del resultado | Sección 3 de `reports/analytical_report.md`, commit `a1b2c3d` |
->
-> ```text
-> Actúa como analista de datos senior. Mi proyecto analiza la deserción escolar en Colombia.
-> Pregunta analítica: ¿Qué factores se asocian con la tasa de deserción en educación media
-> por departamento entre 2018 y 2023?
-> Mi dataset tiene estas columnas: departamento (texto), anio (entero), tasa_desercion (decimal),
-> matricula_total (entero), zona (urbana/rural), cobertura_neta (decimal).
-> Propón entre 3 y 5 subpreguntas que se puedan responder SOLO con estas columnas.
-> Para cada una indica: las columnas que usa, la operación de Pandas sugerida y el tipo de gráfico.
-> Responde en una tabla.
-> ```
->
-> **Verificación y ajustes:** descarté una subpregunta sobre ingresos de los hogares porque esa columna no existe en mi dataset. Cambié el gráfico sugerido para la evolución anual de barras a líneas, según la tabla de la EV08.
-
 **Prompt 1:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Opus 5.5) |
+| Técnica(s) de prompting | Rol o persona, Contexto estructurado, Restricciones, Formato de salida |
+| Objetivo del prompt | Dividir la pregunta analítica en subpreguntas que se puedan responder con las columnas de mi dataset |
+| Evidencia del resultado | Sección «Subpreguntas» de `notebooks/analytical_report.ipynb` y sección 3 de `reports/analytical_report.md` |
 
 ```text
-
+Actúa como analista de datos senior. Mi proyecto analiza las emisiones de CO₂ de vehículos
+de Canadá y EE. UU. entre 2014 y 2020.
+Pregunta analítica: ¿Qué características del vehículo (cilindrada, número de cilindros,
+tipo de combustible, transmisión y clase) influyen más en sus emisiones de CO₂ por kilómetro?
+Mi dataset tiene estas columnas: source (texto: Canada/USA), year (entero, vacío en Canadá),
+make (texto), model (texto), vehicle_group (texto, 8 categorías), engine_size_l (decimal, litros),
+cylinders (entero), transmission_type (texto: Automatic, Manual, CVT), gears (entero),
+fuel_type (texto, 6 categorías), fuel_comb_l100km (decimal, L/100 km), co2_g_km (decimal, g/km).
+Propón entre 3 y 5 subpreguntas que se puedan responder SOLO con estas columnas.
+Para cada una indica: las columnas que usa, la operación de Pandas sugerida y el tipo de gráfico.
+Responde en una tabla.
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** comprobé que las 5 subpreguntas propuestas usan solo columnas que existen en `vehicles_consolidated.csv`. La subpregunta 4 (evolución por año) solo aplica a los datos de EE. UU., porque `year` está vacío en los de Canadá, y la IA lo aclaró. Acepté la recomendación de no usar `fuel_comb_l100km` como característica explicativa, porque el CO₂ se calcula a partir del consumo y su correlación sería casi perfecta. Revisé los gráficos sugeridos contra la Tabla 3 de mi evidencia EV08: dispersión para dos cuantitativas, barras para cilindros (cuantitativa discreta), boxplot para CO₂ por clase y líneas para la evolución por año. En las subpreguntas 3 y 5 las barras agrupadas muestran el promedio de CO₂ cruzando dos categorías, combinando dos filas de mi tabla («dos cualitativas» y «cuantitativa por grupo cualitativo»).
 
 **Prompt 2:**
 
@@ -169,16 +157,39 @@ Pega aquí el prompt completo, tal como lo escribiste.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Opus 5.5) |
+| Técnica(s) de prompting | Rol o persona, Contexto estructurado, Few-shot, Descomposición o encadenamiento de prompts, Formato de salida, Restricciones |
+| Objetivo del prompt | Construir el diccionario de datos del dataset procesado y decidir qué hacer con los nulos de `gears` y las filas duplicadas |
+| Evidencia del resultado | `docs/ai_conversations/data_dictionary.md`, sección «Diccionario de datos» de `notebooks/analytical_report.ipynb` y sección 4 de `reports/analytical_report.md` |
 
 ```text
+Actúa como analista de datos senior. Necesito el diccionario de datos de mi dataset
+vehicles_consolidated.csv (14 624 filas, vehículos de Canadá y EE. UU., 2014-2020),
+que resultó de limpiar y unir dos fuentes: CO2 Emissions_Canada (Kaggle) y fuel_economy_epa (fueleconomy.gov).
 
+Columnas y tipos en Pandas:
+source (str), year (float64), make (str), model (str), vehicle_group (str),
+engine_size_l (float64), cylinders (int64), transmission_type (str), gears (float64),
+fuel_type (str), fuel_comb_l100km (float64), co2_g_km (float64).
+
+Datos de calidad que ya conozco: year tiene 5 988 nulos (todas las filas de Canadá, porque
+ese dataset no trae año), gears tiene 561 nulos y hay 465 filas duplicadas exactas.
+
+Así clasifiqué dos columnas en mi evidencia anterior. Sigue el mismo criterio:
+- cylinders | int64 | Cuantitativa discreta | Se cuentan: 3, 4, 6, 8. No existe 4,5 cilindros.
+- co2_g_km | float64 | Cuantitativa continua (de razón) | Medida con cero absoluto; 300 g/km es el doble de 150 g/km.
+
+Tareas:
+1. Construye el diccionario de datos con estas columnas: variable, descripción,
+   tipo en Pandas, tipo de variable estadística (nominal, ordinal, discreta o continua) y unidad.
+2. Explica qué hacer con los nulos de gears y con las 465 filas duplicadas,
+   y propón el código de Pandas para comprobarlo.
+
+Responde con una tabla Markdown para el diccionario y una lista corta para el punto 2.
+No inventes columnas.
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** PENDIENTE: completar después de ejecutar el código de comprobación en el notebook (paso 3).
 
 **Prompt 2:**
 
@@ -679,8 +690,8 @@ Marca con una X las técnicas que aplicaste en cada apartado.
 
 | Apartado | Zero-shot | Few-shot | Rol | Contexto | Formato | Delimitadores | Restricciones | Paso a paso | Encadenamiento | Iterativo | Autoverificación | Alternativas |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1. Planteamiento | | | | | | | | | | | | |
-| 2. Diccionario de datos | | | | | | | | | | | | |
+| 1. Planteamiento | | | X | X | X | | X | | | | | |
+| 2. Diccionario de datos | | X | X | X | X | | X | | X | | | |
 | 3. Carga y validación | | | | | | | | | | | | |
 | 4. Análisis univariado | | | | | | | | | | | | |
 | 5. Análisis bivariado | | | | | | | | | | | | |
