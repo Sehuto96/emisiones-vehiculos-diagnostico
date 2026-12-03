@@ -795,16 +795,16 @@ Como debe quedar en este punto, puedes darme los archivos, es que ya estoy bajo 
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Opus 5.5) |
+| Técnica(s) de prompting | Rol o persona, Contexto estructurado, Formato de salida |
+| Objetivo del prompt | Preparar la sustentación: estructura de 8 a 10 minutos, visualizaciones clave y práctica con preguntas posibles del instructor |
+| Evidencia del resultado | Guion de la presentación basado en las secciones 5 a 8 de `reports/analytical_report.md` y en las figuras 5, 7 y 8 |
 
 ```text
-
+Actúa como instructor del SENA. Con base en mi informe, propón una estructura de 8 a 10 minutos para la sustentación, las 3 visualizaciones clave y 5 preguntas que podría hacerme sobre el código y las cifras.
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** revisé que los tiempos sumen entre 8 y 10 minutos y que la estructura cubra lo que pide la guía: problema y pregunta, datos y preparación, 2 o 3 visualizaciones, respuesta y recomendaciones, limitaciones y un ejemplo de la bitácora. Comprobé que las cifras de las respuestas sugeridas coinciden con las salidas del notebook (r = 0,852; límite de 412,0 g/km; 196 atípicos; cambio de 253,0 a 252,9 g/km al quitar duplicados). Practiqué las 5 preguntas en voz alta y reescribí las respuestas con mis palabras.
 
 **Prompt 2:**
 
@@ -924,7 +924,7 @@ Marca con una X las técnicas que aplicaste en cada apartado.
 | 7. Hallazgos | X | | | | | | | | X | | | |
 | 8. Informe | X | | | | | | | | X | | | |
 | 9. Repositorio | X | | | | | | | | X | | | |
-| 10. Sustentación | | | | | | | | | | | | |
+| 10. Sustentación | | | X | X | X | | | | | | | |
 | 11. Depuración | X | | | | | X | | | | | | |
 
 ### 12.2 Errores de la IA que detectaste
@@ -948,22 +948,23 @@ Responde en un párrafo cada pregunta:
 4. ¿Qué aprendiste sobre la forma de pedirle cosas a un asistente de IA?
 
 **1. ¿En qué apartados te ayudó más la IA y por qué?**
-BORRADOR (reescríbelo con tus palabras): Me ayudó más en el código del análisis bivariado y de las gráficas (apartados 5 y 6), porque escribir `pivot_table()`, `pd.cut()` y gráficas con título, ejes y leyenda desde cero me habría tomado mucho más tiempo. También me ayudó a ordenar las subpreguntas al inicio, que guiaron todo el análisis.
+Me ayudó más en el código del análisis bivariado y de las gráficas (apartados 5 y 6), porque escribir `pivot_table()`, `pd.cut()` y gráficas con título, ejes y leyenda desde cero me habría tomado mucho más tiempo. También me ayudó a ordenar las subpreguntas al inicio, que guiaron todo el análisis.
 
 **2. ¿Qué técnica de prompting te dio mejores resultados? Da un ejemplo de cómo cambió la respuesta al aplicarla.**
-BORRADOR: El contexto estructurado con delimitadores. En la práctica del Momento 1, el prompt zero-shot «¿Cómo calculo la media de una columna en pandas?» devolvió un ejemplo con un DataFrame inventado de nombres y edades, mientras que el prompt con rol, contexto (mis columnas y tipos), restricciones y formato devolvió código listo para mi dataset con `co2_g_km` y `vehicle_group`. También funcionó la autoverificación: al pedirle a la IA que revisara sus propias interpretaciones, señaló las cifras que había calculado ella, y así encontré dos errores.
+El contexto estructurado con delimitadores. En la práctica del Momento 1, el prompt zero-shot «¿Cómo calculo la media de una columna en pandas?» devolvió un ejemplo con un DataFrame inventado de nombres y edades, mientras que el prompt con rol, contexto (mis columnas y tipos), restricciones y formato devolvió código listo para mi dataset con `co2_g_km` y `vehicle_group`. También funcionó la autoverificación: al pedirle a la IA que revisara sus propias interpretaciones, señaló las cifras que había calculado ella, y así encontré dos errores.
 
 **3. ¿Qué decisiones del proyecto tomaste tú y no la IA?**
-BORRADOR: Decidí conservar las 465 filas duplicadas después de comprobar que solo cambiaban el CO₂ medio en 0,1 g/km. Elegí la gráfica de dispersión con transparencia entre las tres alternativas que propuso la IA, descarté usar el consumo de combustible como variable explicativa y decidí qué interpretaciones mantener como asociaciones y no como causas. También revisé que las gráficas correspondieran a la tabla de mi EV08.
+Decidí conservar las 465 filas duplicadas después de comprobar que solo cambiaban el CO₂ medio en 0,1 g/km. Elegí la gráfica de dispersión con transparencia entre las tres alternativas que propuso la IA, descarté usar el consumo de combustible como variable explicativa y decidí qué interpretaciones mantener como asociaciones y no como causas. También revisé que las gráficas correspondieran a la tabla de mi EV08.
 
 **4. ¿Qué aprendiste sobre la forma de pedirle cosas a un asistente de IA?**
-BORRADOR: Aprendí que la IA responde mejor cuando le doy mis columnas, mis resultados reales y lo que no debe hacer. Pedirle que no interpretara cifras que no había visto evitó que inventara datos, y separar la tarea en varios prompts (primero el código, luego la interpretación) dio respuestas más precisas. También aprendí que no basta con que el código corra: hay que revisar cada cifra, porque la IA puede equivocarse en cálculos sencillos.
+Aprendí que la IA responde mejor cuando le doy mis columnas, mis resultados reales y lo que no debe hacer. Pedirle que no interpretara cifras que no había visto evitó que inventara datos, y separar la tarea en varios prompts (primero el código, luego la interpretación) dio respuestas más precisas. También aprendí que no basta con que el código corra: hay que revisar cada cifra, porque la IA puede equivocarse en cálculos sencillos.
 
 ### 12.4 Conversaciones completas (opcional)
 
 | Apartado | Enlace o archivo |
 |---|---|
 | 2. Diccionario de datos | [`docs/ai_conversations/data_dictionary.md`](docs/ai_conversations/data_dictionary.md) |
+| 10. Sustentación | [`docs/ai_conversations/presentation_guide.md`](docs/ai_conversations/presentation_guide.md) |
 
 ### 12.5 Declaración de uso responsable
 
