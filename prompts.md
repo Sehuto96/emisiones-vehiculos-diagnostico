@@ -421,16 +421,51 @@ Al final, revisa tu propia respuesta y señala si alguna afirmación no se sosti
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Opus 5.5) |
+| Técnica(s) de prompting | Rol o persona, Contexto estructurado, Delimitadores, Descomposición o encadenamiento de prompts, Restricciones, Formato de salida |
+| Objetivo del prompt | Responder las subpreguntas con tablas de correlación, `groupby()` + `agg()`, `pivot_table()` y `pd.cut()`, y caracterizar los vehículos atípicos |
+| Evidencia del resultado | Sección «Momento 5. Análisis bivariado y por segmentos» de `notebooks/analytical_report.ipynb` |
 
 ```text
+Actúa como analista de datos senior que enseña análisis bivariado con Pandas.
 
+<contexto>
+Notebook: notebooks/analytical_report.ipynb. DataFrame df ya cargado (14 624 vehículos de
+Canadá y EE. UU., 2014-2020). Pregunta analítica: ¿qué características del vehículo influyen
+más en sus emisiones de CO₂ por km (co2_g_km)?
+Columnas: source, year (solo EE. UU.), make, model, vehicle_group, engine_size_l, cylinders,
+transmission_type, gears, fuel_type, fuel_comb_l100km, co2_g_km.
+Ya calculé: límite superior de atípicos de CO₂ = 412,0 g/km (Q3 + 1,5 × RIC).
+</contexto>
+
+<subpreguntas>
+1. ¿Qué relación hay entre engine_size_l y cylinders con co2_g_km?
+2. ¿Cómo varía co2_g_km según vehicle_group?
+3. ¿fuel_type y transmission_type cambian co2_g_km cuando se compara con la misma cilindrada?
+4. ¿Cómo evolucionó co2_g_km medio entre 2014 y 2020? (solo source == 'USA')
+5. ¿Hay diferencias de co2_g_km entre Canadá y EE. UU. dentro de la misma clase?
+6. ¿Qué características tienen los vehículos atípicos (co2_g_km > 412,0)?
+</subpreguntas>
+
+<instruccion>
+Escribe el código para responder cada subpregunta con tablas, usando corr(), groupby() con agg(),
+pivot_table() y pd.cut(). En la subpregunta 3 crea rangos de cilindrada con pd.cut() y excluye
+Natural gas porque solo tiene 4 vehículos. En las tablas por grupo incluye siempre el conteo
+de vehículos junto a la media.
+</instruccion>
+
+<restricciones>
+Solo pandas. No hagas gráficas todavía. No uses bucles for. No interpretes resultados.
+No uses fuel_comb_l100km como variable explicativa: el CO₂ se calcula a partir del consumo.
+</restricciones>
+
+<formato>
+Un bloque de código por subpregunta, con un comentario que diga qué subpregunta responde
+y comentarios en español en cada paso.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** ejecuté todas las celdas y comprobé que los resultados tienen sentido: la correlación de la cilindrada con el CO₂ (0,852) coincide con la que obtuve en la EV07 (0,854) con una diferencia mínima por la unión de los dos países. Revisé que `pd.cut()` dejara los 14 624 vehículos en los 5 rangos (4 859 + 3 503 + 3 327 + 1 087 + 1 848). Los `NaN` en las tablas de combustible y transmisión corresponden a combinaciones que no existen en los datos (por ejemplo, diésel en motores de más de 3 L), lo confirmé con las tablas de conteo. Los 196 atípicos coinciden con los del Momento 4. La celda de la subpregunta 5 generó una advertencia `Pandas4Warning`, que corregí (ver apartado 11).
 
 **Prompt 2:**
 
@@ -472,16 +507,51 @@ Al final, revisa tu propia respuesta y señala si alguna afirmación no se sosti
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Opus 5.5) |
+| Técnica(s) de prompting | Rol o persona, Contexto estructurado, Delimitadores, Generación de alternativas, Restricciones, Formato de salida |
+| Objetivo del prompt | Generar las gráficas de cada subpregunta según el tipo de variable y elegir la mejor forma de mostrar una dispersión con 14 624 puntos |
+| Evidencia del resultado | Gráficas del Momento 5 en `notebooks/analytical_report.ipynb`; figuras `engine_size_vs_co2.png`, `correlation_heatmap.png`, `co2_by_vehicle_class.png`, `co2_by_engine_range_transmission.png`, `co2_trend_usa.png` y `co2_by_class_country.png` en `reports/figures/` |
 
 ```text
+Actúa como analista de datos senior experto en visualización con matplotlib y seaborn.
 
+<contexto>
+Notebook: notebooks/analytical_report.ipynb. DataFrame df ya cargado (14 624 vehículos).
+Ya existen: df['engine_range'] (rangos de cilindrada creados con pd.cut), df_sin_gn (df sin Natural gas),
+FIG_DIR = Path('..') / 'reports' / 'figures'.
+Mi tabla de variables y gráficas (EV08): dos cuantitativas → dispersión; varias cuantitativas → mapa de calor;
+cuantitativa por grupo cualitativo → boxplot o barras de promedios; cuantitativa en el tiempo → líneas.
+</contexto>
+
+<graficas>
+1. Subpregunta 1: dispersión de engine_size_l vs co2_g_km, y mapa de calor de la correlación entre
+   engine_size_l, cylinders y co2_g_km.
+2. Subpregunta 2: boxplot de co2_g_km por vehicle_group, ordenado por la mediana.
+3. Subpregunta 3: barras agrupadas del CO₂ medio por engine_range y transmission_type.
+4. Subpregunta 4: líneas del CO₂ medio por año (solo source == 'USA').
+5. Subpregunta 5: barras agrupadas del CO₂ medio por vehicle_group y source.
+</graficas>
+
+<instruccion>
+Antes del código, propón 3 alternativas para la gráfica de dispersión, porque con 14 624 puntos
+se superponen. Explica la ventaja y la desventaja de cada una y recomienda una.
+Después escribe el código de las 5 gráficas usando la alternativa recomendada.
+</instruccion>
+
+<restricciones>
+Solo pandas, matplotlib y seaborn. No uses bucles for.
+Cada gráfica debe tener título, ejes con etiqueta y unidad, y leyenda cuando haya más de un grupo.
+Guarda cada una con plt.savefig() en FIG_DIR con nombre en inglés y dpi=150.
+No interpretes resultados.
+</restricciones>
+
+<formato>
+Primero una tabla con las 3 alternativas (alternativa, ventaja, desventaja). Luego un bloque
+de código por gráfica, con comentarios en español.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** la IA propuso tres alternativas para la dispersión (puntos semitransparentes con línea de tendencia, mapa de hexágonos y muestra aleatoria). Elegí la primera porque muestra todos los datos y deja ver los atípicos; descarté la muestra aleatoria porque dejaba fuera el 86 % de los vehículos. Ejecuté las 6 gráficas sin errores y comprobé que se guardaron en `reports/figures/`, que cada una tiene título, ejes con unidad y leyenda cuando hay grupos, y que el tipo de gráfica coincide con la Tabla 3 de mi EV08. Revisé que el coeficiente r = 0,852 del título de la dispersión coincide con la matriz de correlación. En la gráfica de líneas se fijó el eje y entre 200 y 300 g/km para no exagerar cambios de pocos gramos, como se ve en el material de buenas prácticas de visualización.
 
 **Prompt 2:**
 
@@ -800,8 +870,8 @@ Marca con una X las técnicas que aplicaste en cada apartado.
 | 2. Diccionario de datos | | X | X | X | X | | X | | X | | | |
 | 3. Carga y validación | | | X | X | X | X | X | | | | | |
 | 4. Análisis univariado | | | X | X | X | X | X | X | X | | X | |
-| 5. Análisis bivariado | | | | | | | | | | | | |
-| 6. Visualización | | | | | | | | | | | | |
+| 5. Análisis bivariado | | | X | X | X | X | X | | X | | | |
+| 6. Visualización | | | X | X | X | X | X | | | | | X |
 | 7. Hallazgos | | | | | | | | | | | | |
 | 8. Informe | | | | | | | | | | | | |
 | 9. Repositorio | | | | | | | | | | | | |
