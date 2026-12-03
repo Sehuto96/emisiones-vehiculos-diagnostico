@@ -1,20 +1,40 @@
 # Emisiones de CO₂ de vehículos
 
-Proyecto individual del curso **Ciencia de datos con Python** (SENA, Análisis y Desarrollo de Software).
+Proyecto individual del curso **Ciencia de datos con Python** (SENA, Tecnología en Análisis y Desarrollo de Software).
+Aprendiz: **Sebastian Hurtado Torres** · Ficha **3169901**.
 
-## Pregunta analítica
+## Descripción y pregunta analítica
+
+El proyecto analiza datos oficiales de vehículos de Canadá y EE. UU. (modelos 2014-2020) para identificar qué características técnicas se asocian más con sus emisiones de CO₂.
 
 > ¿Qué características del vehículo (cilindrada, número de cilindros, tipo de combustible, transmisión y clase) influyen más en sus emisiones de CO₂ por kilómetro?
 
 **Tipo de análisis:** descriptivo y diagnóstico.
 
+## Resultados principales
+
+- **El tamaño del motor es el factor más asociado al CO₂.** La cilindrada tiene una correlación de 0,852 con las emisiones: los vehículos de más de 5,0 L emiten en promedio 344,9 g/km, frente a 200,2 g/km de los de 2,0 L o menos (+72,3 %).
+- **La clase de vehículo es el segundo factor**, de 210,1 g/km en station wagon a 396,1 g/km en vans, en buena parte porque cada clase tiene motores de distinto tamaño.
+- **Con la misma cilindrada, el combustible, el año y el país cambian poco las emisiones.** La transmisión CVT se asocia con 36,5 a 56,4 g/km menos que la automática.
+- **Las emisiones extremas** (196 vehículos por encima de 412,0 g/km) son todas de motores de 8 o más cilindros, y el 71,4 % son vans o deportivos de dos plazas.
+
+![Cilindrada vs. emisiones de CO₂](reports/figures/engine_size_vs_co2.png)
+
+![CO₂ medio por rango de cilindrada y tipo de transmisión](reports/figures/co2_by_engine_range_transmission.png)
+
+El análisis completo, con hallazgos, recomendaciones y limitaciones, está en el [informe analítico](reports/analytical_report.md) ([PDF](reports/analytical_report.pdf)).
+
+## Uso de inteligencia artificial
+
+El proyecto se desarrolló con apoyo de Claude (Opus 5.5). Los prompts usados, las técnicas aplicadas y la verificación de cada resultado están en la [bitácora de prompts](prompts.md).
+
 ## Fuentes de datos
 
 | Dataset | Archivo en `data/raw/` | Fuente | Contenido |
 | --- | --- | --- | --- |
-| CO₂ Emission by Vehicles (Canadá) | `CO2 Emissions_Canada.csv` | [Kaggle](https://www.kaggle.com/datasets/debajyotipodder/co2-emission-by-vehicles), con datos del Gobierno de Canadá | 7 385 configuraciones de vehículos, modelos 2014–2020. CO₂ en g/km y consumo en L/100 km |
-| Diccionario del dataset de Canadá | `Data Description.csv` | Kaggle | Significado de los códigos de transmisión y combustible |
-| Vehicle Fuel Economy (EE. UU.) | `fuel_economy_epa.csv` | [fueleconomy.gov](https://www.fueleconomy.gov/feg/download.shtml) / Data.gov (EPA) | 50 407 vehículos, modelos 1984–2027, 84 columnas. CO₂ en g/milla y consumo en mpg |
+| CO₂ Emission by Vehicles (Canadá) | `CO2 Emissions_Canada.csv` | [Kaggle](https://www.kaggle.com/datasets/debajyotipodder/co2-emission-by-vehicles), con datos del Gobierno de Canadá | 7 385 configuraciones, modelos 2014-2020. CO₂ en g/km |
+| Diccionario del dataset de Canadá | `Data Description.csv` | Kaggle | Códigos de transmisión y combustible |
+| Vehicle Fuel Economy (EE. UU.) | `fuel_economy_epa.csv` | [fueleconomy.gov](https://www.fueleconomy.gov/feg/download.shtml) (EPA) | 50 407 vehículos, modelos 1984-2027. CO₂ en g/milla |
 
 Los archivos de `data/raw/` son los originales y **no se modifican**.
 
@@ -23,26 +43,31 @@ Los archivos de `data/raw/` son los originales y **no se modifican**.
 ```
 emisiones_vehiculos/
 ├── README.md
+├── prompts.md                        # bitácora de prompts (EV09)
 ├── .gitignore
 ├── requirements.txt
 ├── data/
 │   ├── raw/                          # datasets originales (sin modificar)
-│   │   ├── CO2 Emissions_Canada.csv
-│   │   ├── Data Description.csv
-│   │   └── fuel_economy_epa.csv
-│   └── processed/                    # datasets limpios y estructurados
+│   └── processed/                    # datasets limpios
 │       ├── co2_canada_clean.csv
 │       ├── epa_vehicles_clean.csv
-│       ├── vehicles_consolidated.csv
+│       ├── vehicles_consolidated.csv # dataset del análisis final
 │       └── cleaning_log.csv
+├── docs/
+│   └── ai_conversations/
+│       └── data_dictionary.md
 ├── notebooks/
-│   ├── data_quality.ipynb            # diagnóstico de calidad (actividad anterior)
-│   └── data_preparation.ipynb        # limpieza, análisis y estructuración
+│   ├── data_quality.ipynb            # diagnóstico de calidad (EV05)
+│   ├── data_preparation.ipynb        # limpieza y estructuración (EV07)
+│   └── analytical_report.ipynb       # análisis final (EV09)
 └── reports/
-    └── data_quality.md               # informe del diagnóstico de calidad
+    ├── data_quality.md
+    ├── analytical_report.md
+    ├── analytical_report.pdf
+    └── figures/                      # 10 figuras del análisis
 ```
 
-## Instrucciones de ejecución
+## Cómo reproducir el análisis
 
 1. Clonar el repositorio y entrar a la carpeta:
    ```bash
@@ -59,13 +84,14 @@ emisiones_vehiculos/
    ```bash
    pip install -r requirements.txt
    ```
-4. Abrir los notebooks en VS Code o en JupyterLab (`jupyter lab`), elegir el kernel `.venv` y ejecutar en este orden:
+4. Abrir los notebooks en VS Code o JupyterLab, elegir el kernel `.venv` y ejecutar en este orden:
    1. `notebooks/data_quality.ipynb`: diagnóstico de calidad.
    2. `notebooks/data_preparation.ipynb`: genera los archivos de `data/processed/`.
+   3. `notebooks/analytical_report.ipynb`: análisis univariado y bivariado; genera las figuras de `reports/figures/`.
 
-El notebook usa rutas relativas (`../data/raw` y `../data/processed`), así que debe ejecutarse desde la carpeta `notebooks/`. Fue probado con pandas 3.
+Los notebooks usan rutas relativas (`../data` y `../reports`), así que deben ejecutarse desde la carpeta `notebooks/`. Probado con pandas 3, matplotlib 3.11 y seaborn 0.13.
 
-## Transformaciones realizadas (`data_preparation.ipynb`)
+## Preparación de datos (`data_preparation.ipynb`, EV07)
 
 ### Lección 2: limpieza y estandarización
 
@@ -106,7 +132,7 @@ Se usan filtros con máscaras booleanas, `isin()`, `between()` y `query()`, orde
 - **`concat`** de Canadá y EE. UU. (EPA 2014–2020, solo vehículos con motor de combustión) después de armonizar columnas y unidades, con la columna `source` para indicar el origen. No se usó `merge` entre los dos países porque el dataset de Canadá no tiene año de modelo y marca + modelo no identifican un vehículo único.
 - Validación de filas, columnas, claves e integridad después de cada combinación.
 
-## Datasets procesados (`data/processed/`)
+### Datasets procesados (`data/processed/`)
 
 | Archivo | Filas | Descripción |
 | --- | --- | --- |
@@ -115,7 +141,7 @@ Se usan filtros con máscaras booleanas, `isin()`, `between()` y `query()`, orde
 | `vehicles_consolidated.csv` | 14 624 | Canadá + EE. UU. (2014–2020) con 12 columnas comunes; dataset para las siguientes etapas |
 | `cleaning_log.csv` | 10 | Registro de cambios del pipeline de limpieza |
 
-## Calidad antes y después
+### Calidad antes y después
 
 | Dataset | Filas | Duplicados | Nulos | Memoria |
 | --- | --- | --- | --- | --- |
@@ -126,18 +152,10 @@ Las cifras de memoria corresponden a pandas 3 sin `pyarrow`.
 
 ## Historial de versiones
 
-| Rama | Contenido |
+| Rama / etiqueta | Contenido |
 | --- | --- |
-| `main` | Diagnóstico de calidad (actividad anterior) |
+| `main` | Versión final del proyecto |
 | `develop` | Rama de integración |
-| `feature/project-data-preparation` | Preparación de datos (esta actividad), fusionada en `develop` |
-
-Commits de esta actividad, en orden:
-
-| Commit | Avance |
-| --- | --- |
-| `feat: clean and standardize project data` | Limpieza y estandarización (Lección 2) |
-| `feat: implement data filtering and aggregation` | Filtrado, agrupación e indicadores (Lección 3) |
-| `feat: prepare and validate processed datasets` | Combinación, validación y exportación (Lección 4) |
-| `docs: update project README` | Documentación |
-
+| `feature/project-data-preparation` | Preparación de datos (EV07) |
+| `feature/analytical-report` | Análisis final, informe y bitácora (EV09) |
+| `v1.0.0` | Versión final entregada |
