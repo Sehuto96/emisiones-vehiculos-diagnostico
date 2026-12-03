@@ -309,31 +309,92 @@ una línea que explique qué debo revisar en la salida.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Opus 5.5) |
+| Técnica(s) de prompting | Rol o persona, Contexto estructurado, Delimitadores, Cadena de pensamiento (paso a paso), Restricciones, Formato de salida |
+| Objetivo del prompt | Generar el código de medidas descriptivas, tablas de frecuencias y las primeras 4 gráficas, justificando cada gráfico según el tipo de variable |
+| Evidencia del resultado | Sección «Momento 4. Análisis univariado» de `notebooks/analytical_report.ipynb`; figuras `co2_distribution.png`, `co2_boxplot.png`, `cylinders_count.png` y `vehicles_by_class.png` en `reports/figures/` |
 
 ```text
+Actúa como analista de datos senior que enseña estadística descriptiva con Pandas.
 
+<contexto>
+Notebook: notebooks/analytical_report.ipynb. DataFrame ya cargado como df (14 624 filas).
+Variables cuantitativas: engine_size_l (continua, L), cylinders (discreta),
+fuel_comb_l100km (continua, L/100 km), co2_g_km (continua, g/km).
+Variables cualitativas: vehicle_group (8 categorías), fuel_type (6), transmission_type (3), source (2).
+Según mi tabla de variables y gráficas (EV08): continua → histograma y boxplot;
+discreta con pocos valores → barras; nominal → barras ordenadas de mayor a menor.
+</contexto>
+
+<instruccion>
+Escribe el código del análisis univariado:
+1. Medidas de tendencia central y dispersión de las cuantitativas con describe(),
+   agregando la mediana, el rango y el rango intercuartílico.
+2. Frecuencias absolutas y relativas (%) de cada cualitativa con value_counts()
+   y value_counts(normalize=True), en una sola tabla por variable.
+3. Un histograma y un boxplot de co2_g_km, y un gráfico de barras de cylinders y de vehicle_group.
+Antes del código, explica paso a paso por qué cada gráfico corresponde al tipo de variable.
+</instruccion>
+
+<restricciones>
+Usa solo pandas, matplotlib y seaborn. No uses bucles for.
+Cada gráfico debe tener título, ejes con etiqueta y unidad, y guardarse con plt.savefig()
+en ../reports/figures/ con nombre en inglés (por ejemplo co2_distribution.png).
+No interpretes resultados: solo dame el código.
+</restricciones>
+
+<formato>
+Primero la explicación paso a paso en una lista corta. Luego un bloque de código por punto,
+con comentarios en español.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** ejecuté todas las celdas sin errores y comprobé que las 4 figuras se guardaron en `reports/figures/`. Revisé la justificación de cada gráfico contra la Tabla 3 de mi EV08 (continua → histograma y boxplot; discreta con pocos valores → barras; nominal → barras ordenadas). Comprobé que `describe()` no trae la mediana con ese nombre ni el rango ni el RIC, por eso se calculan aparte; la mediana coincide con la columna `50%`. Verifiqué que las frecuencias de cada variable suman 14 624 y 100 %. Revisé que cada gráfica tenga título, ejes con etiqueta y unidad.
 
 **Prompt 2:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Opus 5.5) |
+| Técnica(s) de prompting | Descomposición o encadenamiento de prompts, Rol o persona, Contexto estructurado, Delimitadores, Restricciones, Autoverificación o crítica |
+| Objetivo del prompt | Interpretar los resultados reales del análisis univariado y relacionarlos con la pregunta analítica, sin que la IA invente cifras |
+| Evidencia del resultado | Celdas Markdown de interpretación del Momento 4 en `notebooks/analytical_report.ipynb` |
 
 ```text
+Actúa como analista de datos senior. Este es el resultado real de mi análisis univariado
+(14 624 vehículos de Canadá y EE. UU., 2014-2020). Pregunta analítica: ¿qué características
+del vehículo influyen más en sus emisiones de CO₂ por km?
 
+<resultados>
+Cuantitativas (media | mediana | desv. est. | mín | Q1 | Q3 | máx | RIC):
+- engine_size_l: 3.17 | 3.0 | 1.35 | 0.9 | 2.0 | 3.7 | 8.4 | 1.7
+- cylinders: 5.64 | 6.0 | 1.85 | 3 | 4 | 6 | 16 | 2
+- fuel_comb_l100km: 10.90 | 10.7 | 2.76 | 4.1 | 9.0 | 12.4 | 26.1 | 3.4
+- co2_g_km: 253.0 | 246.7 | 59.86 | 95.7 | 209.0 | 290.2 | 536.9 | 81.2
+
+Frecuencias (%):
+- vehicle_group: Car 50.98, SUV 26.63, Pickup 8.54, Two-seater 6.50, Station wagon 3.80,
+  Special purpose 1.55, Van 1.09, Minivan 0.90
+- fuel_type: Regular gasoline 48.38, Premium gasoline 46.42, Diesel 2.37, Ethanol (E85) 2.22,
+  Midgrade gasoline 0.58, Natural gas 0.03 (4 vehículos)
+- transmission_type: Automatic 77.17, Manual 15.02, CVT 7.80
+- source: USA 59.05, Canada 40.95
+- cylinders (conteo): 3: 191, 4: 6 299, 5: 54, 6: 4 861, 8: 2 796, 10: 85, 12: 331, 16: 7
+
+Gráficas: el histograma de CO₂ tiene un solo pico entre 200 y 260 g/km y una cola larga
+hacia la derecha. El boxplot muestra muchos puntos atípicos por encima de unos 410 g/km
+y ninguno por debajo.
+</resultados>
+
+Redacta una interpretación breve (2 a 3 frases) para cada bloque: CO₂, cilindrada y cilindros,
+clase de vehículo, combustible y transmisión. Cada una debe decir qué muestra el dato
+y por qué importa para la pregunta analítica.
+
+Usa solo las cifras que te di. No inventes valores ni porcentajes.
+Al final, revisa tu propia respuesta y señala si alguna afirmación no se sostiene con estos datos.
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** contrasté cada cifra de la interpretación con las salidas del notebook y todas coinciden. Comprobé el cálculo del límite de atípicos (290,2 + 1,5 × 81,2 = 412,0 g/km). En su autoverificación, la IA señaló que la frase sobre los motores grandes es una hipótesis y no un hallazgo, porque el análisis univariado no relaciona variables; la dejé redactada como algo que se comprueba en la subpregunta 1. También señaló que no tenía el número de atípicos, así que lo calculé en el notebook. Ubiqué cada interpretación debajo de su resultado.
 
 **Prompt 3:**
 
@@ -666,16 +727,34 @@ una línea que explique qué debo revisar en la salida.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Opus 5.5) |
+| Técnica(s) de prompting | Zero-shot, Delimitadores |
+| Objetivo del prompt | Corregir la advertencia `Pandas4Warning` del código de la subpregunta 5 (columna nueva en un DataFrame con columnas MultiIndex) y completar el número de atípicos en la interpretación del CO₂ |
+| Evidencia del resultado | Celda de la subpregunta 5 en el Momento 5 de `notebooks/analytical_report.ipynb` |
 
 ```text
+Dame todo esto corregido por favro para continuar
 
+[Adjunto: fragmento de la respuesta anterior de la IA]
+Todo el análisis bivariado corrió y los resultados coinciden con los míos. Hay dos cosas por resolver.
+
+1. Falta reemplazar [X] e [Y]
+
+En la interpretación del CO₂ (Momento 4) sigue el marcador. Tu celda de atípicos dio 196 vehículos (1,34 %), así que esa parte debe quedar:
+
+…son 196 vehículos (1,34 %), y no hay atípicos por debajo.
+
+2. Hay una advertencia en la subpregunta 5, y te sirve para la bitácora
+
+En la celda de Canadá vs. EE. UU. salió esto:
+
+Pandas4Warning: Setting a new column on a DataFrame with a MultiIndex using a key that is not
+a full-length tuple is deprecated and will raise in a future version.
+
+Es un error del código que te di. La tabla tiene columnas de dos niveles, por ejemplo ('mean', 'USA'), y la columna nueva se creó con un solo nombre. Hoy funciona, pero en una versión futura de pandas fallará.
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** la advertencia apareció al ejecutar el código que la IA había generado para la subpregunta 5. La tabla de `pivot_table()` con `aggfunc=['mean', 'count']` tiene columnas de dos niveles, y la columna nueva se creaba con un solo nombre. La corrección fue crearla con la tupla completa `('diferencia_usa_canada', '')`. Volví a ejecutar la celda, comprobé que la advertencia ya no aparece y que las diferencias por clase siguen iguales (2,2; 5,9; 5,6; 1,5; 47,5; −1,2; 8,9; 17,4). Revisé en la documentación de pandas que el acceso a columnas MultiIndex con tuplas es la forma correcta.
 
 **Prompt 2:**
 
@@ -720,20 +799,20 @@ Marca con una X las técnicas que aplicaste en cada apartado.
 | 1. Planteamiento | | | X | X | X | | X | | | | | |
 | 2. Diccionario de datos | | X | X | X | X | | X | | X | | | |
 | 3. Carga y validación | | | X | X | X | X | X | | | | | |
-| 4. Análisis univariado | | | | | | | | | | | | |
+| 4. Análisis univariado | | | X | X | X | X | X | X | X | | X | |
 | 5. Análisis bivariado | | | | | | | | | | | | |
 | 6. Visualización | | | | | | | | | | | | |
 | 7. Hallazgos | | | | | | | | | | | | |
 | 8. Informe | | | | | | | | | | | | |
 | 9. Repositorio | | | | | | | | | | | | |
 | 10. Sustentación | | | | | | | | | | | | |
-| 11. Depuración | | | | | | | | | | | | |
+| 11. Depuración | X | | | | | X | | | | | | |
 
 ### 12.2 Errores de la IA que detectaste
 
 | Apartado | Qué respondió mal la IA | Cómo lo detectaste | Cómo lo corregiste |
 |---|---|---|---|
-| | | | |
+| 5. Análisis bivariado | El código de la subpregunta 5 creaba una columna nueva en un DataFrame con columnas MultiIndex usando un solo nombre, lo que genera `Pandas4Warning` y fallará en versiones futuras de pandas | Al ejecutar la celda apareció la advertencia en la salida del notebook | Se creó la columna con la tupla completa `('diferencia_usa_canada', '')` y se verificó que los resultados no cambiaron (apartado 11) |
 | | | | |
 | | | | |
 
